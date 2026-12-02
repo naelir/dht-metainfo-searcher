@@ -41,7 +41,7 @@ public class UtpPeerSession {
         this.embeddedChannel = new EmbeddedChannel(
                 new HandshakeEncoder(), 
                 new HandshakeDecoder(),
-                new ClientHandler(data, torrent)
+                new ClientHandler(data.tcpmyself, torrent)
         ) {
             @Override
             public SocketAddress remoteAddress() {

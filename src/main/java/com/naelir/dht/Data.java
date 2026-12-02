@@ -11,6 +11,7 @@ import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -48,9 +49,11 @@ public class Data {
     public final Set<Entry> scrapeHashes;
     public final ILocationDb locationDb;
     public final Stats stats;
+    public final ExecutorService es;
 
-    public Data(Queue<ByteBuffer> udpIds, String tcpmyself, IFileDB fm, ILocationDb locationDb, EntryRepository repo, Config arguments) {
+    public Data(Queue<ByteBuffer> udpIds, String tcpmyself, IFileDB fm, ILocationDb locationDb, EntryRepository repo, ExecutorService es, Config arguments) {
         this.udpIds = udpIds;
+        this.es = es;
         this.myself = udpIds.poll();
         this.tcpmyself = tcpmyself;
         this.locationDb = locationDb;

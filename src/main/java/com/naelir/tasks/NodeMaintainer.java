@@ -72,7 +72,7 @@ public class NodeMaintainer implements Runnable {
                 }
             });
 
-            tasks.offer(new NextIdTask(client, data));
+            tasks.offer(new NextIdTask(data));
             tasks.offer(new FireNextIdTask(client, data, true));
         } else if (data.config.mode == 1) { // scrape
             tasks.offer(new CreateScrapeHashesTask(data));
@@ -94,7 +94,7 @@ public class NodeMaintainer implements Runnable {
                 tasks.offer(new WaitScrapeTask(data));
                 tasks.offer(new FilterSamplesTask(data));
             }
-            tasks.offer(new NextIdTask(client, data));
+            tasks.offer(new NextIdTask(data));
             tasks.offer(new FireNextIdTask(client, data, trackerScrape));
 
         } else if (data.config.mode == 4) {// rotate old torrents
@@ -117,7 +117,7 @@ public class NodeMaintainer implements Runnable {
                     ct.run();
                 }
             });
-            tasks.offer(new NextIdTask(client, data));
+            tasks.offer(new NextIdTask(data));
             tasks.offer(new FireNextIdTask(client, data, false));
         }
         return tasks;

@@ -42,7 +42,7 @@ public class CommandDecoder {
             sih.decode(map);
             yield sih;
         }
-        default -> throw new IllegalArgumentException("Unexpected value: " + method);
+        default -> new NotImplementedRequest(method);
         };
     }
 

@@ -21,8 +21,6 @@ import com.naelir.bt.messages.ext.TorrentMetadataResponse;
 import com.naelir.bt.messages.ext.UtMetadataRequest;
 import com.naelir.dht.BDecoder;
 import com.naelir.dht.Converter;
-import com.naelir.dht.Data;
-import com.naelir.tasks.Sample;
 
 import io.netty.channel.Channel;
 import io.netty.channel.ChannelHandlerContext;
@@ -34,15 +32,13 @@ public class ClientHandler extends ChannelInboundHandlerAdapter {
     private static final List<String> DENIED_PRE = List.of("-XT");
     private String myself;
     private Torrent task;
-    private Data data;
     byte[] metadata;
     volatile int piecesExpected;
     volatile int piecesReceived;
     private volatile byte ut_metadata_code;
 
-    public ClientHandler(Data data, Torrent task) {
-        this.data = data;
-        this.myself = data.tcpmyself;
+    public ClientHandler(String tcpmyself, Torrent task) {
+        this.myself = tcpmyself;
         this.task = Objects.requireNonNull(task);
         this.metadata = new byte[0];
     }
@@ -128,15 +124,6 @@ public class ClientHandler extends ChannelInboundHandlerAdapter {
             logger.info("resolved {} as {}", this.task.infoHash, meta.getName());
             if (this.task.meta() == null) {
                 this.task.setMeta(meta);
-                Entry entry = TorrentMeta.toEntry(this.task.infoHash, meta);
-                this.data.fileManager.insert(entry);
-                boolean fine = NameFilter.fine(meta);
-                if (fine) {
-                    Sample sample = this.data.samples.get(entry.hash);
-                    entry.peers = sample != null ? sample.peers().size() : 1;
-                    this.data.fileManager.fine(entry);
-                    this.data.dbRepo.insert(entry);
-                }
             }
         } else {
             logger.error("found invalid metadata");

@@ -55,9 +55,6 @@ public class GetPeersTask implements ITask {
     Sample get() {
         while (true) {
             Sample pollLast = this.data.queue.poll();
-            if (pollLast != null && pollLast.skip) {
-                continue;
-            }
             if (pollLast == null || pollLast.torrent.meta() == null)
                 return pollLast;
         }

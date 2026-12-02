@@ -6,6 +6,7 @@ import java.util.LinkedList;
 import java.util.List;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.Semaphore;
@@ -89,7 +90,8 @@ public final class DhtApplication implements Runnable {
             EntryRepository repo = arguments.connectionString != null
                     ? new MongoEntryRepository(arguments.connectionString, arguments.db, arguments.table)
                     : new NullEntryRepository();
-            Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, this.arguments);
+            ExecutorService es = Executors.newCachedThreadPool();
+            Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, es, this.arguments);
             boolean crawl = arguments.mode < 1 || arguments.mode > 2;
 
             if (crawl == false && arguments.scrapeIn != null) {
@@ -164,6 +166,7 @@ public final class DhtApplication implements Runnable {
                 fileDB.close();
                 data.dbRepo.close();
                 executor.shutdown();
+                es.shutdown();
                 group.shutdownGracefully();
             }
         } catch (Exception e2) {

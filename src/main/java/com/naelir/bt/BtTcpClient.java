@@ -88,7 +88,7 @@ public class BtTcpClient implements AutoCloseable {
             pipeline.addLast("ich", new IdleChannelHandler());
             pipeline.addLast("he", new HandshakeEncoder());
             pipeline.addLast("hd", new HandshakeDecoder());
-            pipeline.addLast("ch", new ClientHandler(this.data, this.task));
+            pipeline.addLast("ch", new ClientHandler(this.data.tcpmyself, this.task));
         }
     }
 

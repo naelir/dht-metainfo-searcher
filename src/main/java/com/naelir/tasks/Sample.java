@@ -2,7 +2,6 @@ package com.naelir.tasks;
 
 import java.nio.ByteBuffer;
 import java.util.HashSet;
-import java.util.List;
 import java.util.Set;
 
 import com.naelir.bt.Torrent;
@@ -13,11 +12,11 @@ public class Sample {
     Torrent torrent;
     Set<Node> asked;
     Set<Node> peers;
-    public boolean skip;
     Set<String> deniedLocations;
     public int seeders;
+    public int denied;
     
-    public Sample(Torrent torrent, List<Node> ask, boolean skip) {
+    public Sample(Torrent torrent) {
         this.torrent = torrent;
         this.peers = new HashSet<>();
         this.asked = new HashSet<>(4);
@@ -30,6 +29,7 @@ public class Sample {
     
     public synchronized void addLocation(String location) {
         this.deniedLocations.add(location);
+        this.denied++;
     }
     
     public synchronized void addAsked(Node n) {
@@ -58,8 +58,7 @@ public class Sample {
 
     @Override
     public String toString() {
-        return "Sample [torrent=" + torrent.infoHash() + ", resolved=" + String.valueOf(torrent.meta() != null) + ", asked=" + asked.size() + ", peers=" + peers.size()+ ", seeders=" + seeders + ", skip=" + skip
-                + ", deniedLocations=" + deniedLocations + "]";
+        return "Sample [torrent=" + torrent.infoHash() + ", resolved=" + String.valueOf(torrent.meta() != null) + ", asked=" + asked.size() + ", peers=" + peers.size()+ ", seeders=" + seeders + ", deniedLocations=" + deniedLocations + "]";
     }
     
     

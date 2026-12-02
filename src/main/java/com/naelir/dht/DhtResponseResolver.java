@@ -6,9 +6,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
-import org.apache.commons.lang3.StringUtils;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -178,25 +176,15 @@ public class DhtResponseResolver {
             String hex = Converter.toHex(gpr.infoHash.array());
             Sample sample = this.data.samples.get(hex);
             if (sample != null) {
-                int denied = 0;
                 for (Node node : decode.peers) {
                     Pair<String, String> location = this.data.locationDb.location(node.ip);
                     if (IpBlocker.denied(location) == false) {
                         sample.addPeer(node);
-                    } else {
-                        denied++;
-                        sample.addLocation(location.getRight());
-                    }
+                    }                        
+                    sample.addLocation(location.getRight());
                 }
                 int size = decode.peers.size();
-                if (size > 2 && denied * 100 / size >= 80) {
-                    sample.skip = true;
-                    Set<String> set = sample.deniedLocations();
-                    String lowerCase = StringUtils.join(set, "-").toLowerCase();
-                    this.data.fileManager.insert(Entry.ban(lowerCase, hex));
-                    data.stats.resolved.incrementAndGet();
-                }
-                logger.info("{} peers for {} from {}", decode.peers.size(), hex, Converter.toHex(decode.id.array()));
+                logger.info("{} peers for {} from {}", size, hex, Converter.toHex(decode.id.array()));
                 for (Node node : decode.nodes) {
                     this.data.table.insert(node);
                 }
@@ -281,25 +269,23 @@ public class DhtResponseResolver {
 
     private void resolve(SampleInfoHashesResponse decode, From from) {//
         if (decode.samples.isEmpty() == false) {
-            int i = 0;
             for (String hash : decode.samples) {
                 data.stats.received.incrementAndGet();
 
-                Entry value = this.data.fileManager.get(hash);
-                if (value != null) {
-                    logger.debug("hash {} already resolved as {}", hash, value);
-                    i++;
-                    data.stats.resolved.incrementAndGet();
-                } else if (closeEnough(decode.request.node, hash)) {
-                    List<Node> closest = Collections.emptyList();
-                    this.data.samples.computeIfAbsent(hash, k -> new Sample(new Torrent(k), closest, false));
-                    data.stats.searchable.incrementAndGet();
-                } else {
-                    logger.debug("hash {} not close enough to {}", hash, decode.request.node);
-                    data.stats.tooFar.incrementAndGet();
-                }
+                data.es.execute(() -> {
+                    Entry value = this.data.fileManager.get(hash);
+                    if (value != null) {
+                        logger.debug("hash {} already resolved as {}", hash, value);
+                        data.stats.resolved.incrementAndGet();
+                    } else if (closeEnough(decode.request.node, hash)) {
+                        this.data.samples.computeIfAbsent(hash, k -> new Sample(new Torrent(k)));
+                        data.stats.searchable.incrementAndGet();
+                    } else {
+                        data.stats.tooFar.incrementAndGet();
+                    }
+                });
             }
-            logger.info("found {} samples from {}, resolved {}", decode.samples.size(), from, i);
+            logger.info("found {} samples {}", decode.samples.size(), from);
             decode.request.node.put(Command.SAMPLE_R);
         }
     }
