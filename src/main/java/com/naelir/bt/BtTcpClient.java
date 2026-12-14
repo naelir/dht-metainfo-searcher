@@ -51,7 +51,7 @@ public class BtTcpClient implements AutoCloseable {
                 .option(ChannelOption.SO_KEEPALIVE, false)
                 .option(ChannelOption.SO_RCVBUF, 4096)
                 .option(ChannelOption.SO_SNDBUF, 4096)
-                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 2000)
+                .option(ChannelOption.CONNECT_TIMEOUT_MILLIS, 1000)
                 .handler(new ChannelHandlerInitializer(torrent, this.data))
                 .connect(node.address(), node.port())
                 .addListener(f -> {
@@ -62,7 +62,7 @@ public class BtTcpClient implements AutoCloseable {
                                 f.cause().getMessage());
                         return;
                     } else {
-                        logger.warn("Connection to {} {}:{} succeeded", location.getRight(), node.address(), node.port());
+                        logger.debug("Connection to {} {}:{} succeeded", location.getRight(), node.address(), node.port());
                     }
                 })
                 .channel()

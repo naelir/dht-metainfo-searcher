@@ -14,7 +14,7 @@ public class WaitScrapeTask implements ITask {
     
     @Override
     public boolean resolved() {
-        return data.forRemoval.size() + data.forUpdate.size() == data.scrapeHashes.size() || i % 10 == 0;
+        return data.forRemoval.size() + data.forUpdate.size() == data.hashes.size() || i % 10 == 0;
     }
 
     @Override

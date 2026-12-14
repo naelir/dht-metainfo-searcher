@@ -89,6 +89,6 @@ public class UpdateSeenTorrentsTask implements ITask {
         }
 
         this.data.forUpdate.clear();
-        this.data.scrapeHashes.clear();
+        this.data.hashes.clear();
     }
 }

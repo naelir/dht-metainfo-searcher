@@ -30,7 +30,7 @@ public class NextIdTask implements ITask {
 
     @Override
     public void run() {
-        this.nextId = this.data.nextId();
+        this.nextId = this.data.rotate();
         String myself = Converter.toHex(this.nextId.array());
         int j = 0;
         int k = 0;
@@ -57,7 +57,11 @@ public class NextIdTask implements ITask {
                     this.data.fileManager.insert(Entry.ban(lowerCase, hex));
                 } else if (sample.peers.size() == 0) {
                     r++;
-                    this.data.fileManager.insert(Entry.lowPeers(hex));
+                    if (data.config.mode == 1) {
+                        this.data.fileManager.insert(Entry.lowPeersFinal(hex));
+                    } else {
+                        this.data.fileManager.insert(Entry.lowPeers(hex));
+                    }
                 } else {
                     k++;
                 }

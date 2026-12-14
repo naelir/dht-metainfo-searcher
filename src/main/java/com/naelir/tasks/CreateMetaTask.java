@@ -18,7 +18,7 @@ public class CreateMetaTask implements ITask {
 
     @Override
     public boolean resolved() {
-        return true;
+        return this.data.tcptasks.isEmpty() && this.data.udptasks.isEmpty();
     }
 
     @Override
@@ -29,7 +29,7 @@ public class CreateMetaTask implements ITask {
             }
             for (Sample sample : this.data.samples.values()) {
                 for (Node peer : sample.peers()) {
-                    if (peer.have(Command.META) == false) {
+                    if (peer.have(Command.META) == false && peer.have(Command.PING_R)) {
                         peer.put(Command.META);
                         this.data.udptasks.offer(new MetaTorrentTask(peer, sample.torrent()));
 //                        this.data.tcptasks.offerFirst(new MetaTorrentTask(peer, sample.torrent()));

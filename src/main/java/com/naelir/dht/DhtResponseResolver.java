@@ -74,12 +74,12 @@ public class DhtResponseResolver {
             }
             Node node = new Node(from.ip, remotePort, message.id);
             String hex = Converter.toHex(message.infoHash.array());
-            Torrent previous = this.data.torrents.get(hex);
+            Sample previous = this.data.samples.get(hex);
             if (previous != null) {
                 previous.peers().add(node);
             } else {
                 Torrent name = new Torrent(hex).peer(node);
-                this.data.torrents.put(hex, name);
+                this.data.samples.put(hex, new Sample(name));
             }
             return new AnnouncePeerResponse(message.tid, this.data.myself, message);
         } else
@@ -155,11 +155,11 @@ public class DhtResponseResolver {
         Token token = new Token(from.ip);
         ByteBuffer infoHash = message.infoHash;
         String hex = Converter.toHex(infoHash.array());
-        Torrent torrent = this.data.torrents.get(hex);
+        Sample sample = this.data.samples.get(hex);
         this.data.tokensSent.put(token.value, new Node(from.ip, from.port, message.id));
         List<Node> nodes = this.data.table.closest(infoHash);
-        if (torrent != null) {
-            List<Node> peers = new ArrayList<>(torrent.peers());
+        if (sample != null) {
+            List<Node> peers = new ArrayList<>(sample.peers());
             return new GetPeersResponse(message.tid, this.data.myself, token.value, nodes, peers, message);
         } else
             return new GetPeersResponse(message.tid, this.data.myself, token.value, nodes, Collections.emptyList(),
@@ -272,7 +272,7 @@ public class DhtResponseResolver {
             for (String hash : decode.samples) {
                 data.stats.received.incrementAndGet();
 
-                data.es.execute(() -> {
+                data.tasks.offer(() -> {
                     Entry value = this.data.fileManager.get(hash);
                     if (value != null) {
                         logger.debug("hash {} already resolved as {}", hash, value);

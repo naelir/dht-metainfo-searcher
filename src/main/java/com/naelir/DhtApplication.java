@@ -63,40 +63,42 @@ public final class DhtApplication implements Runnable {
         new DhtApplication(arguments).run();
     }
 
-    private final Config arguments;
+    private final Config config;
     private final Semaphore semaphore;
 
     public DhtApplication(Config args) {
-        this.arguments = args;
+        this.config = args;
         this.semaphore = new Semaphore(0);
     }
 
     @Override
     public void run() {
         try {
-            BigInteger to = this.arguments.to != null
-                    ? new BigInteger(1, Converter.toArray(this.arguments.to))
+            ExecutorService executor = Executors.newCachedThreadPool();
+            ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("scheduler"));
+
+            BigInteger to = this.config.to != null
+                    ? new BigInteger(1, Converter.toArray(this.config.to))
                     : BigInteger.ONE.shiftLeft(160).subtract(BigInteger.ONE);
-            BigInteger from = this.arguments.from != null
-                    ? new BigInteger(1, Converter.toArray(this.arguments.from))
+            BigInteger from = this.config.from != null
+                    ? new BigInteger(1, Converter.toArray(this.config.from))
                     : BigInteger.ZERO;
             Queue<ByteBuffer> udpmyselfs = divide(from, to);
             String tcpmyself = Converter.generatePeerID();
-            IFileDB fileDB = this.arguments.localDbFile != null ? new SqliteFileDB(this.arguments.localDbFile) : FileDB.of();
+            IFileDB fileDB = this.config.localDbFile != null ? new SqliteFileDB(this.config.localDbFile) : FileDB.of();
             
             SavedCompactInfoFileManager peersFm = SavedCompactInfoFileManager.of();
             SavedCompactInfo compactInfo = peersFm.readCompactInfo();
             ILocationDb locationDb = FileLocationDb.INSTANCE;
-            EntryRepository repo = arguments.connectionString != null
-                    ? new MongoEntryRepository(arguments.connectionString, arguments.db, arguments.table)
+            EntryRepository repo = config.connectionString != null
+                    ? new MongoEntryRepository(config.connectionString, config.db, config.table)
                     : new NullEntryRepository();
-            ExecutorService es = Executors.newCachedThreadPool();
-            Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, es, this.arguments);
-            boolean crawl = arguments.mode < 1 || arguments.mode > 2;
+            Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, this.config);
+            boolean crawl = config.mode < 2;
 
-            if (crawl == false && arguments.scrapeIn != null) {
-                Set<Entry> all = fileDB.readScrape(arguments.scrapeIn);
-                data.forScrape.addAll(all);
+            if (crawl == false && config.scrapeIn != null) {
+                Set<Entry> all = fileDB.readScrape(config.scrapeIn);
+                data.scrapeHashes.addAll(all);
                 logger.info("loaded {} hashes for scrape", all.size());
             }
 
@@ -106,7 +108,6 @@ public final class DhtApplication implements Runnable {
             DhtResponseResolver dht = new DhtResponseResolver(data);
             UdpOnDataListener udp = new UdpOnDataListener(dht);
             TrackerOnDataListener trackerUdp = new TrackerOnDataListener(trackerUdpManager);
-            ScheduledExecutorService executor = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("scheduler"));
             IoHandlerFactory newFactory = NioIoHandler.newFactory();
             DefaultThreadFactory threadFactory = new DefaultThreadFactory("utp-client");
             MultiThreadIoEventLoopGroup group = new MultiThreadIoEventLoopGroup(1, threadFactory, newFactory);
@@ -143,12 +144,21 @@ public final class DhtApplication implements Runnable {
                 if (crawl) {
                     utpClient.explore(data.myself, saved);
                 }
-                
-                executor.scheduleAtFixedRate(utpClient::tick, UtpClient.TICK_INTERVAL_MS, UtpClient.TICK_INTERVAL_MS, TimeUnit.MILLISECONDS);
-                executor.scheduleAtFixedRate(maintainer, 0, arguments.scheduleInterval, TimeUnit.SECONDS);
-                executor.scheduleAtFixedRate(resolverTask, 0, arguments.resolverMillis, TimeUnit.MILLISECONDS);
-                executor.scheduleAtFixedRate(tcpResolverTask, 0, 1000, TimeUnit.MILLISECONDS);
 
+                Runnable loader = () -> {
+                    while (data.tasks.isEmpty() == false) {
+                        Runnable task = data.tasks.poll();
+                        if (task != null) {
+                            executor.execute(task);
+                        }
+                    }
+                };
+                
+                scheduler.scheduleAtFixedRate(utpClient::tick, UtpClient.TICK_INTERVAL_MS, UtpClient.TICK_INTERVAL_MS, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(maintainer, 0, config.scheduleInterval, TimeUnit.SECONDS);
+                scheduler.scheduleAtFixedRate(resolverTask, 0, config.resolverMillis, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(tcpResolverTask, 0, 1000, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(loader, 0, 1000, TimeUnit.MILLISECONDS);
 
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                     logger.info("Received SIGTERM, shutting down");
@@ -165,8 +175,8 @@ public final class DhtApplication implements Runnable {
             } finally {
                 fileDB.close();
                 data.dbRepo.close();
+                scheduler.shutdown();
                 executor.shutdown();
-                es.shutdown();
                 group.shutdownGracefully();
             }
         } catch (Exception e2) {
@@ -175,7 +185,7 @@ public final class DhtApplication implements Runnable {
     }
 
     Queue<ByteBuffer> divide(BigInteger from, BigInteger to) {
-        List<ByteBuffer> divide = BitSpaceDivider.divide(this.arguments.bitspaceParts);
+        List<ByteBuffer> divide = BitSpaceDivider.divide(this.config.bitspaceParts);
         return divide.stream()
                 .filter(
                         e -> from.compareTo(new BigInteger(1, e.array())) <= 0 && to.compareTo(new BigInteger(1, e.array())) >= 0

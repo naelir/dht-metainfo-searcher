@@ -31,7 +31,7 @@ public class FilterSamplesTask implements ITask {
                     data.fileManager.insert(Entry.lowPeers(e.hash));
                 });
         this.data.forRemoval.clear();
-        this.data.scrapeHashes.clear();
+        this.data.hashes.clear();
         logger.info("samples after {}", data.samples.size());
 
         var list = data.table.nodes().stream().filter(e -> e.have(Command.SAMPLE_R) == false).toList();
@@ -43,7 +43,7 @@ public class FilterSamplesTask implements ITask {
         int pd = this.data.config.getPeersDepth;
         for (int i = pd; i > 0; i--) {
             for (Sample sample : this.data.samples.values()) {
-                this.data.queue.offer(sample);
+                this.data.getPeersQueue.offer(sample);
             }
         }
     }

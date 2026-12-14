@@ -11,12 +11,12 @@ import com.naelir.dht.ITask;
 import com.naelir.dht.Node;
 import com.naelir.utp.UtpClient;
 
-public class PingTask implements ITask {
-    public static final Logger logger = LogManager.getLogger(PingTask.class);
+public class PingTableTask implements ITask {
+    public static final Logger logger = LogManager.getLogger(PingTableTask.class);
     private Data data;
     private UtpClient client;
 
-    public PingTask(UtpClient client, Data data) {
+    public PingTableTask(UtpClient client, Data data) {
         this.client = client;
         this.data = data;
     }

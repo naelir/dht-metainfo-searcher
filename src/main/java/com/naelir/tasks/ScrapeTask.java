@@ -26,11 +26,11 @@ public class ScrapeTask implements ITask {
     @Override
     public void run() {
         try {
-            if (data.config.trackerUrl == null || data.scrapeHashes.isEmpty()) {
+            if (data.config.trackerUrl == null || data.hashes.isEmpty()) {
                 logger.warn("skipping scrape task.");
                 return;
             }
-            this.client.scrape(data.scrapeHashes, data.config.trackerUrl, data.config.trackerPort);
+            this.client.scrape(data.hashes, data.config.trackerUrl, data.config.trackerPort);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }

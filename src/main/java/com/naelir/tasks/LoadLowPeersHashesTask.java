@@ -30,7 +30,7 @@ public class LoadLowPeersHashesTask implements ITask {
         int pd = this.data.config.getPeersDepth;
         for (int i = pd; i > 0; i--) {
             for (Sample sample : this.data.samples.values()) {
-                this.data.queue.offer(sample);
+                this.data.getPeersQueue.offer(sample);
             }
         }
     }

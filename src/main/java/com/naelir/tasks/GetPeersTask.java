@@ -24,11 +24,11 @@ public class GetPeersTask implements ITask {
 
     @Override
     public boolean resolved() {
-        int size = this.data.queue.size();
+        int size = this.data.getPeersQueue.size();
         if (size % 10 == 0) {
             logger.info("{} tasks left to check", size);
         }
-        return this.data.queue.isEmpty();
+        return this.data.getPeersQueue.isEmpty();
     }
 
     @Override
@@ -54,7 +54,7 @@ public class GetPeersTask implements ITask {
     
     Sample get() {
         while (true) {
-            Sample pollLast = this.data.queue.poll();
+            Sample pollLast = this.data.getPeersQueue.poll();
             if (pollLast == null || pollLast.torrent.meta() == null)
                 return pollLast;
         }

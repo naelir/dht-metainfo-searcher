@@ -16,7 +16,7 @@ public class ScrapeSamplesTask implements ITask {
     @Override
     public void run() {
         data.samples.keySet()
-                .forEach(e -> data.scrapeHashes.add(Entry.lowPeers(e)));
+                .forEach(e -> data.hashes.add(Entry.lowPeers(e)));
     }
 
     @Override

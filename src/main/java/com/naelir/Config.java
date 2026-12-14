@@ -15,15 +15,15 @@ public class Config {
         String table = null;
         String scrapeIn = null;
         String localDbFile = null;
-        int getPeerDepth = 3;
+        int getPeerDepth = 2;
         int minPeers = 1;
-        int maxNodes = 400;
+        int maxNodes = 2000;
         int scrapeStep = 5000;
         int hashesStep = 20;
         int mode = 0;
         InetAddress trackerUrl = null;
         int trackerPort = 0;
-        int scheduleInterval = 3;
+        int scheduleInterval = 2;
         for (int i = 0; i < args.length; i++) {
             switch (args[i]) {
             case "--help":
@@ -38,11 +38,11 @@ public class Config {
                     "  --db <string>                 Database name\n" +
                     "  --table <string>              Table name\n" +
                     "  --scrape-file-in <path>       File with scrape results to read in\n" +
-                    "  --get-peers-depth <int>       Number of get-peers depth per hash (default: 3)\n" +
+                    "  --get-peers-depth <int>       Number of get-peers depth per hash (default: 2)\n" +
                     "  --hashes-step <int>           Number of hashes to send get-peers at once (default: 20)\n" +
                     "  --min-peers <int>             Minimum peers required before resolving metadata (default: 1)\n" +
-                    "  --max-nodes <int>             Maximum number of DHT nodes (default: 400)\n" +
-                    "  --mode <int>                  Operating mode (default: 0) 0 - search iteratively over bitspace, 1 - scrape, 2 - search predefined hashes, 3 - ban old hashes, 3 - resolve banned old hashes\n" +
+                    "  --max-nodes <int>             Maximum number of DHT nodes (default: 2000)\n" +
+                    "  --mode <int>                  Operating mode (default: 0) 0 - search iteratively over bitspace, 1 - resolve banned old hashes, 2 - scrape\n" +
                     "  --resolver-millis <int>       wait in milliseconds before submitting new utp connection task (default: 300)\n" +
                     "  --schedule-interval <int>     Schedule interval in seconds (default: 3)\n" +
                     "  --scrape-step <int>           Number of hashes between scrape calls (default: 5000)\n" +

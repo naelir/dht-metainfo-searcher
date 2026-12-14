@@ -31,7 +31,10 @@ public class TcpTorrentResolverTask implements Runnable {
                 logger.info("tasks left {}", size);
             }
             String hex = task.torrent.infoHash();
-            logger.info("resolving torrent {} from {}, {}", hex, task.node.address(), task.node.port());
+            if (logger.isDebugEnabled()) {
+                logger.debug("resolving torrent {} from {}, {}", hex, task.node.address(), task.node.port());
+                
+            }
             this.client.connect(task.torrent, task.node);
             
         } catch (Exception e) {

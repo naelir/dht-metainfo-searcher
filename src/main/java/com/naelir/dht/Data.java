@@ -10,8 +10,6 @@ import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.TreeMap;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.LinkedBlockingDeque;
 import java.util.concurrent.LinkedBlockingQueue;
 
@@ -19,7 +17,6 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.naelir.Config;
 import com.naelir.bt.Entry;
-import com.naelir.bt.Torrent;
 import com.naelir.db.EntryRepository;
 import com.naelir.fs.IFileDB;
 import com.naelir.fs.ILocationDb;
@@ -31,9 +28,8 @@ public class Data {
     public final RoutingTable table;
     
     public final Cache<ByteBuffer, IRequest> requestsSent;
-    public final Map<String, Torrent> torrents;
     public final Map<String, Sample> samples;
-    public final Queue<Sample> queue;
+    public final Queue<Sample> getPeersQueue;
     public final Queue<MetaTorrentTask> udptasks;
     public final Cache<ByteBuffer, Node> tokensSent;
     public final Cache<ByteBuffer, Node> tokensReceived;
@@ -45,44 +41,38 @@ public class Data {
     public final Deque<MetaTorrentTask> tcptasks;
     public final Set<Entry> forUpdate;
     public final Set<Entry> forRemoval;
-    public final Queue<Entry> forScrape;
-    public final Set<Entry> scrapeHashes;
+    public final Queue<Entry> scrapeHashes;
+    public final Set<Entry> hashes;
     public final ILocationDb locationDb;
     public final Stats stats;
-    public final ExecutorService es;
 
-    public Data(Queue<ByteBuffer> udpIds, String tcpmyself, IFileDB fm, ILocationDb locationDb, EntryRepository repo, ExecutorService es, Config arguments) {
+    public final Queue<Runnable> tasks = new LinkedBlockingQueue<>(1000);
+
+    public Data(Queue<ByteBuffer> udpIds, String tcpmyself, IFileDB fm, ILocationDb locationDb, EntryRepository repo, Config arguments) {
         this.udpIds = udpIds;
-        this.es = es;
         this.myself = udpIds.poll();
         this.tcpmyself = tcpmyself;
         this.locationDb = locationDb;
         this.config = arguments;
         this.fileManager = fm;
         this.dbRepo = repo;
-        this.scrapeHashes = new HashSet<>();
-        this.forScrape = new LinkedList<>();
-        // These maps are keyed by transaction id / token and only ever removed
-        // when a matching response/announce arrives. Requests that never get a
-        // response (dropped UDP packets, offline nodes, DHT spam, etc.) used to
-        // stay in a plain ConcurrentHashMap forever (only fully wiped when the
-        // node id rotates), causing unbounded growth => memory leak.
-        // Guava caches with a time based expiry bound their size automatically.
+        this.hashes = new HashSet<>();
+
         this.requestsSent = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofMinutes(2)).build();
-        this.torrents = new ConcurrentHashMap<>();
         this.samples = Collections.synchronizedMap(new TreeMap<>());
         this.tokensSent = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofMinutes(10)).build();
         this.tokensReceived = CacheBuilder.newBuilder().expireAfterWrite(Duration.ofMinutes(10)).build();
         this.table = new RoutingTable();
         this.udptasks = new LinkedBlockingQueue<>(5000);
-        this.queue = new LinkedBlockingQueue<>(5000);
+        this.getPeersQueue = new LinkedBlockingQueue<>(5000);
         this.tcptasks = new LinkedBlockingDeque<>(5000);
         this.forUpdate = new HashSet<>();
         this.forRemoval = new HashSet<>();
+        this.scrapeHashes = new LinkedList<>();
         this.stats = new Stats();
     }
 
-    public ByteBuffer nextId() {
+    public ByteBuffer rotate() {
         this.myself = this.udpIds.poll();
         this.udpIds.offer(this.myself);
         return this.myself;
