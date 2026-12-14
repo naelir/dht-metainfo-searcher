@@ -48,7 +48,7 @@ public class FileDB implements IFileDB {
         Files.createDirectories(BASE_DIR);
         Files.createDirectories(HOME);
         Path fine = HOME.resolve("fine.txt");
-        String other = "unresolved.txt.".concat(RandomStringUtils.randomAlphanumeric(8));
+        String other = "unresolved.txt";
         Path failtoresolve = HOME.resolve(other);
         String r = "resolved.txt".concat(RandomStringUtils.randomAlphanumeric(8));
         Path resolved = HOME.resolve(r);
@@ -123,7 +123,7 @@ public class FileDB implements IFileDB {
     @Override
     public void insertUnresolved(String hash) {
         try {
-            unresolvedWriter.write(hash);
+            unresolvedWriter.write(Entry.toLine(Entry.unresolved(hash)));
             unresolvedWriter.newLine();
             unresolvedWriter.flush();
         } catch (Exception e) {

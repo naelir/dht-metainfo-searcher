@@ -56,7 +56,7 @@ public class NextIdTask implements ITask {
                     String lowerCase = StringUtils.join(set, "-").toLowerCase();
                     this.data.fileManager.insert(Entry.ban(lowerCase, hex));
                 } else if (sample.peers.size() == 0) {
-                    r++;
+                    k++;
                     if (data.config.mode == 1) {
                         this.data.fileManager.insert(Entry.lowPeersFinal(hex));
                     } else {
