@@ -282,7 +282,7 @@ public class DhtResponseResolver {
                         data.stats.searchable.incrementAndGet();
                     } else {
                         data.stats.tooFar.incrementAndGet();
-                        this.data.fileManager.insertUnresolved(hash);
+                        this.data.fileManager.insertToofar(hash);
                     }
                 });
             }

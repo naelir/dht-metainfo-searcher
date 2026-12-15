@@ -23,7 +23,7 @@ public class FileDB implements IFileDB {
     public static final ObjectMapper MAPPER = new ObjectMapper();
     static final Path HOME = Paths.get(System.getProperty("user.home")).resolve("dht-meta");
     static final Path BASE_DIR = HOME.resolve("filedb");
-    static final Path UNRESOLVED = HOME.resolve("unresolved");
+    static final Path UNRESOLVED = HOME.resolve("toofar");
 
     public static void push(String file) {
         Path path = HOME.resolve(file);
@@ -121,9 +121,9 @@ public class FileDB implements IFileDB {
     }
     
     @Override
-    public void insertUnresolved(String hash) {
+    public void insertToofar(String hash) {
         try {
-            unresolvedWriter.write(Entry.toLine(Entry.unresolved(hash)));
+            unresolvedWriter.write(Entry.toLine(Entry.tooFar(hash)));
             unresolvedWriter.newLine();
             unresolvedWriter.flush();
         } catch (Exception e) {

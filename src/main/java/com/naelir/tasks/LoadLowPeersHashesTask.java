@@ -22,7 +22,7 @@ public class LoadLowPeersHashesTask implements ITask {
         data.samples.clear();
         String substring = Converter.toHex(data.myself.array()).substring(0, 3);
         data.fileManager.readResolved(substring).stream()
-                .filter(entry -> entry.name.equals("l"))
+                .filter(entry -> entry.name.equals("l") || entry.name.equals("u"))
                 .forEach(e -> data.samples.putIfAbsent(e.hash, new Sample(new Torrent(e.hash))));
         logger.info("Loaded low peers hashes:{} , prefix {}", data.samples.size(), substring);
 

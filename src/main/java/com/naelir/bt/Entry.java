@@ -19,10 +19,14 @@ public class Entry {
         return new Entry("c", hash, 0, 0, 0, Genre.NA.name(), 0);
     }
     
+    public static Entry tooFar(String hash) {
+        return new Entry("tf", hash, 0, 0, 0, Genre.NA.name(), 0);
+    }
+
     public static Entry unresolved(String hash) {
         return new Entry("u", hash, 0, 0, 0, Genre.NA.name(), 0);
     }
-
+    
     public static Entry lowPeers(String hash) {
         return new Entry("l", hash, 0, 0, 0, Genre.NA.getTxt(), 0);
     }
