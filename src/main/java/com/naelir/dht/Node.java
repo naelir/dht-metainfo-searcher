@@ -4,9 +4,9 @@ import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.nio.ByteBuffer;
 import java.util.Arrays;
-import java.util.LinkedList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.Objects;
-import java.util.Queue;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.apache.logging.log4j.LogManager;
@@ -35,7 +35,7 @@ public class Node {
     int port;
     ByteBuffer id;
     private int c;
-    public Queue<Command> queries;
+    public Map<Command, Long> queries;
     
     public Node(byte[] ip, int port) {
         this(ip, port, Converter.generateRandomID());
@@ -47,7 +47,7 @@ public class Node {
         this.id = id;
         this.tid = 1;
         this.c = COUNTER.incrementAndGet();
-        this.queries = new LinkedList<>();
+        this.queries = new HashMap<Command, Long>();
     }
 
 
@@ -97,9 +97,13 @@ public class Node {
     }
 
     public boolean have(Command command) {
-        return this.queries.contains(command);
+        return queries.containsKey(command);
     }
 
+    private boolean expired(Command command) {
+        return queries.containsKey(command) && System.currentTimeMillis() - queries.get(command) > 5000;
+    }
+    
     public int nextId() {
         return this.tid++;
     }
@@ -109,11 +113,23 @@ public class Node {
     }
 
     public void put(Command command) {
-        this.queries.add(command);
+        this.queries.put(command, System.currentTimeMillis());
     }
 
     public boolean applicable() {
         return this.queries.isEmpty() || have(Command.GET_PEER_R) || have(Command.SAMPLE_R);
+    }
+    
+    public boolean expired() {
+        if (expired(Command.GET_PEER) && have(Command.GET_PEER_R) == false) {
+            return true;
+        } else if (expired(Command.SAMPLE) && have(Command.SAMPLE_R) == false) {
+            return true;
+        } else if (expired(Command.FIND_NODE) && have(Command.FIND_NODE_R) == false) {
+            return true;
+        } else {
+            return false;
+        }
     }
     
     @Override

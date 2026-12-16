@@ -20,7 +20,7 @@ public class LoadLowPeersHashesTask implements ITask {
     @Override
     public void run() {
         data.samples.clear();
-        String substring = Converter.toHex(data.myself.array()).substring(0, 3);
+        String substring = Converter.toHex(data.myself.array()).substring(0, 2);
         data.fileManager.readResolved(substring).stream()
                 .filter(entry -> entry.name.equals("l") || entry.name.equals("u"))
                 .forEach(e -> data.samples.putIfAbsent(e.hash, new Sample(new Torrent(e.hash))));

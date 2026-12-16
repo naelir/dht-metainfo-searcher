@@ -105,8 +105,8 @@ public class SqliteFileDB implements IFileDB {
     }
 
     @Override
-    public void insertToofar(String hash) {
-        fileDb.insertToofar(hash);
+    public void insertUnresolved(String hash) {
+        fileDb.insertUnresolved(hash);
     }
 
     @Override

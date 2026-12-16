@@ -15,7 +15,7 @@ import com.naelir.bt.Torrent;
 import com.naelir.dht.Data;
 import com.naelir.dht.From;
 import com.naelir.dht.Node;
-import com.naelir.tasks.MetaTorrentTask;
+import com.naelir.tasks.MetaTorrentPair;
 import com.naelir.tasks.Sample;
 import com.naelir.tracker.ScrapeResponse.TorrentStats;
 
@@ -122,7 +122,7 @@ public class TrackerUdpManager {
             byte[] ip = peer.address().getAddress();
             Node node = new Node(ip, peer.port());
             Torrent torrent = sample.torrent();
-            MetaTorrentTask e = new MetaTorrentTask(node, torrent);
+            MetaTorrentPair e = new MetaTorrentPair(node, torrent);
             this.data.udptasks.offer(e);
         });
         return Optional.of(tc.stop());

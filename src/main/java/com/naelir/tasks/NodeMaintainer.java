@@ -57,23 +57,20 @@ public class NodeMaintainer implements Runnable {
             tasks.offer(new FindNodeTask(client, data));
             tasks.offer(new FindSampleInfohashesTask(client, data));
             tasks.offer(new ScrapeSamplesTask(data));
-
             tasks.offer(new ScrapeTask(client, data));
             tasks.offer(new WaitScrapeTask(data));
             tasks.offer(new FilterSamplesTask(data));
             GetPeersTask gpt = new GetPeersTask(client, data);
-            PingPeersTask ppt = new PingPeersTask(client, data);
             CreateMetaTask ct = new CreateMetaTask(data);
             tasks.offer(new ITask() {
                 @Override
                 public boolean resolved() {
-                    return gpt.resolved() && ppt.resolved() && ct.resolved();
+                    return gpt.resolved() && ct.resolved();
                 }
 
                 @Override
                 public void run() {
                     gpt.run();
-                    ppt.run();
                     ct.run();
                 }
             });
@@ -105,24 +102,19 @@ public class NodeMaintainer implements Runnable {
                 }
             });
         } else if (data.config.mode == 1) {// rotate old torrents
-            tasks.offer(new FindNodeTask(client, data));
-            tasks.offer(new PingTableTask(client, data));
-            tasks.offer(new FilterRoutingTableTask(data));
-            
+            tasks.offer(new FindNodeTask(client, data));            
             tasks.offer(new LoadLowPeersHashesTask(data));
             GetPeersTask gpt = new GetPeersTask(client, data);
-            PingPeersTask ppt = new PingPeersTask(client, data);
             CreateMetaTask ct = new CreateMetaTask(data);
             tasks.offer(new ITask() {
                 @Override
                 public boolean resolved() {
-                    return gpt.resolved() && ppt.resolved() && ct.resolved();
+                    return gpt.resolved() && ct.resolved();
                 }
 
                 @Override
                 public void run() {
                     gpt.run();
-                    ppt.run();
                     ct.run();
                 }
             });

@@ -16,9 +16,9 @@ public class UdpTorrentResolverTask implements Runnable {
         this.data = data;
     }
 
-    MetaTorrentTask get() {
+    MetaTorrentPair get() {
         while (true) {
-            MetaTorrentTask pollLast = this.data.udptasks.poll();
+            MetaTorrentPair pollLast = this.data.udptasks.poll();
             if (pollLast == null || pollLast.torrent.meta() == null)
                 return pollLast;
         }
@@ -27,7 +27,7 @@ public class UdpTorrentResolverTask implements Runnable {
     @Override
     public void run() {
         try {
-            MetaTorrentTask task = get();
+            MetaTorrentPair task = get();
             if (task == null)
                 return;
             int size = this.data.udptasks.size();

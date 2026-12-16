@@ -35,6 +35,7 @@ import com.naelir.fs.ILocationDb;
 import com.naelir.fs.SavedCompactInfoFileManager;
 import com.naelir.fs.SqliteFileDB;
 import com.naelir.tasks.NodeMaintainer;
+import com.naelir.tasks.ClearRoutingTableTask;
 import com.naelir.tasks.TcpTorrentResolverTask;
 import com.naelir.tasks.UdpTorrentResolverTask;
 import com.naelir.tracker.TrackerOnDataListener;
@@ -137,7 +138,7 @@ public final class DhtApplication implements Runnable {
                     BtTcpClient tcpClient = new BtTcpClient(data);
             ) {
                 NodeMaintainer maintainer = new NodeMaintainer(utpClient, data);
-                UdpTorrentResolverTask resolverTask = new UdpTorrentResolverTask(utpClient, data);
+                UdpTorrentResolverTask udpResolverTask = new UdpTorrentResolverTask(utpClient, data);
                 TcpTorrentResolverTask tcpResolverTask = new TcpTorrentResolverTask(tcpClient, data);
                 List<Node> saved = SavedCompactInfo.nodes(compactInfo);
                 logger.info("crawl {}, loaded {} nodes from saved compact info", crawl, saved.size());
@@ -145,7 +146,8 @@ public final class DhtApplication implements Runnable {
                     utpClient.explore(data.myself, saved);
                 }
 
-                Runnable loader = () -> {
+                Runnable tableTask = new ClearRoutingTableTask(data);
+                Runnable fileWorkLoader = () -> {
                     while (data.tasks.isEmpty() == false) {
                         Runnable task = data.tasks.poll();
                         if (task != null) {
@@ -156,9 +158,10 @@ public final class DhtApplication implements Runnable {
                 
                 scheduler.scheduleAtFixedRate(utpClient::tick, UtpClient.TICK_INTERVAL_MS, UtpClient.TICK_INTERVAL_MS, TimeUnit.MILLISECONDS);
                 scheduler.scheduleAtFixedRate(maintainer, 0, config.scheduleInterval, TimeUnit.SECONDS);
-                scheduler.scheduleAtFixedRate(resolverTask, 0, config.resolverMillis, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(udpResolverTask, 0, config.resolverMillis, TimeUnit.MILLISECONDS);
                 scheduler.scheduleAtFixedRate(tcpResolverTask, 0, 1000, TimeUnit.MILLISECONDS);
-                scheduler.scheduleAtFixedRate(loader, 0, 1000, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(fileWorkLoader, 0, 1000, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(tableTask, 0, 10000, TimeUnit.MILLISECONDS);
 
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                     logger.info("Received SIGTERM, shutting down");

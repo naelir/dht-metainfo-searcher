@@ -20,7 +20,7 @@ import com.naelir.bt.Entry;
 import com.naelir.db.EntryRepository;
 import com.naelir.fs.IFileDB;
 import com.naelir.fs.ILocationDb;
-import com.naelir.tasks.MetaTorrentTask;
+import com.naelir.tasks.MetaTorrentPair;
 import com.naelir.tasks.Sample;
 
 public class Data {
@@ -30,7 +30,7 @@ public class Data {
     public final Cache<ByteBuffer, IRequest> requestsSent;
     public final Map<String, Sample> samples;
     public final Queue<Sample> getPeersQueue;
-    public final Queue<MetaTorrentTask> udptasks;
+    public final Queue<MetaTorrentPair> udptasks;
     public final Cache<ByteBuffer, Node> tokensSent;
     public final Cache<ByteBuffer, Node> tokensReceived;
     public final String tcpmyself;
@@ -38,7 +38,7 @@ public class Data {
     public final Queue<ByteBuffer> udpIds;
     public final Config config;
     public final EntryRepository dbRepo;
-    public final Deque<MetaTorrentTask> tcptasks;
+    public final Deque<MetaTorrentPair> tcptasks;
     public final Set<Entry> forUpdate;
     public final Set<Entry> forRemoval;
     public final Queue<Entry> scrapeHashes;

@@ -29,9 +29,9 @@ public class CreateMetaTask implements ITask {
             }
             for (Sample sample : this.data.samples.values()) {
                 for (Node peer : sample.peers()) {
-                    if (peer.have(Command.META) == false && peer.have(Command.PING_R)) {
+                    if (peer.have(Command.META) == false) {
                         peer.put(Command.META);
-                        this.data.udptasks.offer(new MetaTorrentTask(peer, sample.torrent()));
+                        this.data.udptasks.offer(new MetaTorrentPair(peer, sample.torrent()));
 //                        this.data.tcptasks.offerFirst(new MetaTorrentTask(peer, sample.torrent()));
                     }
                 }

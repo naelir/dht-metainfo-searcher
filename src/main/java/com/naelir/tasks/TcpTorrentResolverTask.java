@@ -22,7 +22,7 @@ public class TcpTorrentResolverTask implements Runnable {
             if (data.tcptasks.isEmpty()) {
                 return;
             }
-            MetaTorrentTask task = get();
+            MetaTorrentPair task = get();
             if (task == null) {
                 return;
             }
@@ -42,9 +42,9 @@ public class TcpTorrentResolverTask implements Runnable {
         }
     }
 
-    MetaTorrentTask get() {
+    MetaTorrentPair get() {
         while (true) {
-            MetaTorrentTask pollLast = this.data.tcptasks.pollLast();
+            MetaTorrentPair pollLast = this.data.tcptasks.pollLast();
             if (pollLast == null || pollLast.torrent.meta() == null)
                 return pollLast;
         }

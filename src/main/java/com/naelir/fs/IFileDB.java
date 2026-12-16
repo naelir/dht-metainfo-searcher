@@ -11,7 +11,7 @@ public interface IFileDB extends AutoCloseable {
 
     void fine(Entry fr);
 
-    void insertToofar(String hash);
+    void insertUnresolved(String hash);
 
     Entry get(String hash);
 

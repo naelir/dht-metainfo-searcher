@@ -64,7 +64,7 @@ public class NextIdTask implements ITask {
                     }
                 } else {
                     k++;
-                    this.data.fileManager.insert(Entry.unresolved(hex));
+                    this.data.fileManager.insertUnresolved(hex);
                 }
             }
             logger.debug("{}", sample);
