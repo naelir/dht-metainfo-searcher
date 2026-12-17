@@ -134,6 +134,6 @@ public class Node {
     
     @Override
     public String toString() {
-        return "Node [id=" + this.c + ", ip=" + Converter.ip(this.ip) + ", port=" + this.port + ", applicable=" + applicable() + "]";
+        return "Node [id=" + Converter.toHex(id.array()) + "]";
     }
 }

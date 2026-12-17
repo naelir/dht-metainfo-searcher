@@ -102,7 +102,7 @@ public class NodeMaintainer implements Runnable {
                 }
             });
         } else if (data.config.mode == 1) {// rotate old torrents
-            tasks.offer(new FindNodeTask(client, data));            
+            tasks.offer(new FindNodeTask(client, data));
             tasks.offer(new LoadLowPeersHashesTask(data));
             GetPeersTask gpt = new GetPeersTask(client, data);
             CreateMetaTask ct = new CreateMetaTask(data);

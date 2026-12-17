@@ -63,7 +63,7 @@ public class UTPManager {
      * {@link UTPConnection} instances faster than the idle timeout can reap them;
      * Guava evicts least-recently-used entries once this is exceeded.
      */
-    private static final long MAX_CONNECTIONS = 200L;
+    private static final long MAX_CONNECTIONS = 1000L;
 
     /**
      * Extract the IP address string from a socket address.

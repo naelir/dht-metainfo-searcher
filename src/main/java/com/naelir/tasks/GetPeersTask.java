@@ -42,9 +42,13 @@ public class GetPeersTask implements ITask {
                 String infoHash = sample.torrent.infoHash();
                 byte[] array = Converter.toArray(infoHash);
                 ByteBuffer wrap = ByteBuffer.wrap(array);
-                List<Node> closest = this.data.table.closest(sample.byteBuffer(), 10);
+                List<Node> closest = this.data.table.closest(sample.byteBuffer(), 5);
                 Node selected = select(sample, closest);
-                this.client.sendGetPeers(this.data.myself, wrap, selected);
+                logger.debug("hash {} closest nodes: {}, selected {}", infoHash, closest);
+
+                if (selected != null) {
+                    this.client.sendGetPeers(this.data.myself, wrap, selected);
+                }
             }
             
         } catch (Exception e) {
@@ -62,11 +66,11 @@ public class GetPeersTask implements ITask {
 
     private Node select(Sample sample, List<Node> closest) {
         for (Node node : closest) {
-            if (/* node.applicable() && */sample.asked(node) == false) {
+            if (sample.asked(node) == false) {
                 sample.addAsked(node);
                 return node;
             }
         }
-        return closest.iterator().next();
+        return null;
     }
 }

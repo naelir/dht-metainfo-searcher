@@ -75,7 +75,7 @@ public final class DhtApplication implements Runnable {
     @Override
     public void run() {
         try {
-            ExecutorService executor = Executors.newCachedThreadPool();
+            ExecutorService executor = Executors.newSingleThreadExecutor(new DefaultThreadFactory("executor"));
             ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor(new DefaultThreadFactory("scheduler"));
 
             BigInteger to = this.config.to != null
