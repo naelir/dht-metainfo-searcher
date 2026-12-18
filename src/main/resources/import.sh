@@ -20,7 +20,7 @@
 #
 set -euo pipefail
 
-SHARD_PREFIX_LEN=3
+SHARD_PREFIX_LEN=4
 BASE_DIR="${HOME}/dht-meta/filedb"
 
 usage() {
@@ -41,16 +41,12 @@ fi
 
 mkdir -p "${BASE_DIR}"
 
-line_num=0
-imported=0
-skipped=0
-
-#!/usr/bin/env bash
-
 awk -v len="$SHARD_PREFIX_LEN" -v dir="$BASE_DIR" '
 {
     prefix = toupper(substr($0, 1, len))
-    print >> (dir "/" prefix ".txt")
+    outfile = dir "/" prefix ".txt"
+    print >> outfile
+    close(outfile)
 }
 ' "$INPUT_FILE"
 

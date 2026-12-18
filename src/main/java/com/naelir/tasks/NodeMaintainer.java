@@ -56,10 +56,14 @@ public class NodeMaintainer implements Runnable {
         if (data.config.mode == 0) {// normal search rotation
             tasks.offer(new FindNodeTask(client, data));
             tasks.offer(new FindSampleInfohashesTask(client, data));
-            tasks.offer(new ScrapeSamplesTask(data));
-            tasks.offer(new ScrapeTask(client, data));
-            tasks.offer(new WaitScrapeTask(data));
-            tasks.offer(new FilterSamplesTask(data));
+            if (data.config.trackerUrl == null) {
+                tasks.offer(new LoadLowPeersHashesTask(data)); 
+            } else {
+                tasks.offer(new ScrapeSamplesTask(data));
+                tasks.offer(new ScrapeTask(client, data));
+                tasks.offer(new WaitScrapeTask(data));
+                tasks.offer(new FilterSamplesTask(data));
+            }
             GetPeersTask gpt = new GetPeersTask(client, data);
             CreateMetaTask ct = new CreateMetaTask(data);
             tasks.offer(new ITask() {
@@ -101,46 +105,7 @@ public class NodeMaintainer implements Runnable {
                     return true;
                 }
             });
-        } else if (data.config.mode == 1) {// rotate old torrents
-            tasks.offer(new FindNodeTask(client, data));
-            tasks.offer(new LoadLowPeersHashesTask(data));
-            GetPeersTask gpt = new GetPeersTask(client, data);
-            CreateMetaTask ct = new CreateMetaTask(data);
-            tasks.offer(new ITask() {
-                @Override
-                public boolean resolved() {
-                    return gpt.resolved() && ct.resolved();
-                }
-
-                @Override
-                public void run() {
-                    gpt.run();
-                    ct.run();
-                }
-            });
-            tasks.offer(new NextIdTask(data));
-            tasks.offer(new ITask() {
-                
-                @Override
-                public void run() {
-                    List<Node> nodes = data.table.closest(data.myself, 20);
-                    data.table.clear();
-                    data.stats.clear();
-                    for (Node node : nodes) {
-                        try {
-                            client.sendFindNode(data.myself, data.myself, node);
-                        } catch (Exception e1) {
-                            logger.error(e1.getMessage(), e1);
-                        }
-                    }
-                }
-                
-                @Override
-                public boolean resolved() {
-                    return true;
-                }
-            });
-        } else if (data.config.mode == 2) { // scrape
+        } else if (data.config.mode == 1) { // scrape
             tasks.offer(new CreateScrapeHashesTask(data));
             tasks.offer(new ScrapeTask(client, data));
             tasks.offer(new WaitScrapeTask(data));

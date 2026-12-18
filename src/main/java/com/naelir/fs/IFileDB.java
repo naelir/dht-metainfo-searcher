@@ -20,4 +20,5 @@ public interface IFileDB extends AutoCloseable {
     void writeScrape(Set<Entry> set);
 
     Set<Entry> readResolved(String substring);
+    Set<Entry> readUnresolved(String substring);
 }

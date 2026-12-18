@@ -95,7 +95,7 @@ public final class DhtApplication implements Runnable {
                     ? new MongoEntryRepository(config.connectionString, config.db, config.table)
                     : new NullEntryRepository();
             Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, this.config);
-            boolean crawl = config.mode < 2;
+            boolean crawl = config.mode < 1;
 
             if (crawl == false && config.scrapeIn != null) {
                 Set<Entry> all = fileDB.readScrape(config.scrapeIn);

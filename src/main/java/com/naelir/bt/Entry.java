@@ -15,14 +15,6 @@ public class Entry {
         return new Entry(name, hash, 0, 0, 0, Genre.NA.name(), 0);
     }
 
-    public static Entry crap(String hash) {
-        return new Entry("c", hash, 0, 0, 0, Genre.NA.name(), 0);
-    }
-    
-    public static Entry tooFar(String hash) {
-        return new Entry("tf", hash, 0, 0, 0, Genre.NA.name(), 0);
-    }
-
     public static Entry unresolved(String hash) {
         return new Entry("u", hash, 0, 0, 0, Genre.NA.name(), 0);
     }
@@ -31,8 +23,8 @@ public class Entry {
         return new Entry("l", hash, 0, 0, 0, Genre.NA.getTxt(), 0);
     }
 
-    public static Entry lowPeersFinal(String hash) {
-        return new Entry("lf", hash, 0, 0, 0, Genre.NA.getTxt(), 0);
+    public static Entry skip(String hash) {
+        return new Entry("skip", hash, 0, 0, 0, Genre.NA.getTxt(), 0);
     }
 
     public static String toLine(Entry e) {

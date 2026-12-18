@@ -123,4 +123,9 @@ public class SqliteFileDB implements IFileDB {
     public Set<Entry> readResolved(String substring) {
         return fileDb.readResolved(substring);
     }
+    
+    @Override
+    public Set<Entry> readUnresolved(String substring) {
+        return fileDb.readUnresolved(substring);
+    }
 }

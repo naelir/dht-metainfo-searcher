@@ -57,8 +57,8 @@ public class NextIdTask implements ITask {
                     this.data.fileManager.insert(Entry.ban(lowerCase, hex));
                 } else if (sample.peers.size() == 0) {
                     k++;
-                    if (data.config.mode == 1) {
-                        this.data.fileManager.insert(Entry.lowPeersFinal(hex));
+                    if (data.config.trackerUrl == null) {
+                        this.data.fileManager.insert(Entry.skip(hex));
                     } else {
                         this.data.fileManager.insert(Entry.lowPeers(hex));
                     }
