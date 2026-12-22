@@ -109,6 +109,42 @@ public class FileDB implements IFileDB {
         }
     }
     
+    /**
+     * Replaces the line whose hash matches {@code fr.hash} within its shard with the serialized
+     * form of {@code fr}. If no matching line is found, the entry is appended (same behavior as
+     * {@link #insert(Entry)}).
+     */
+    @Override
+    public void update(Entry fr) {
+        try {
+            String prefix = shardPrefixForId(fr.hash);
+            Path shard = shardPath(prefix);
+            if (!Files.exists(shard)) {
+                insert(fr);
+                return;
+            }
+            java.util.List<String> lines = Files.readAllLines(shard);
+            String newLine = Entry.toLine(fr);
+            boolean replaced = false;
+            for (int i = 0; i < lines.size(); i++) {
+                String line = lines.get(i);
+                int sep = line.indexOf(SEP);
+                if (sep >= 0 && line.substring(0, sep).equalsIgnoreCase(fr.hash)) {
+                    lines.set(i, newLine);
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) {
+                lines.add(newLine);
+            }
+            Files.write(shard, lines, java.nio.file.StandardOpenOption.TRUNCATE_EXISTING, java.nio.file.StandardOpenOption.CREATE,
+                    java.nio.file.StandardOpenOption.WRITE);
+        } catch (Exception e) {
+            logger.error("cannot update", e);
+        }
+    }
+
     @Override
     public void fine(Entry fr) {
         try {

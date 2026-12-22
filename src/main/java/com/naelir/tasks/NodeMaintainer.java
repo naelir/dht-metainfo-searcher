@@ -55,10 +55,10 @@ public class NodeMaintainer implements Runnable {
         Deque<ITask> tasks = new LinkedList<>();
         if (data.config.mode == 0) {// normal search rotation
             tasks.offer(new FindNodeTask(client, data));
-            tasks.offer(new FindSampleInfohashesTask(client, data));
             if (data.config.trackerUrl == null) {
                 tasks.offer(new LoadLowPeersHashesTask(data)); 
             } else {
+                tasks.offer(new FindSampleInfohashesTask(client, data));
                 tasks.offer(new ScrapeSamplesTask(data));
                 tasks.offer(new ScrapeTask(client, data));
                 tasks.offer(new WaitScrapeTask(data));

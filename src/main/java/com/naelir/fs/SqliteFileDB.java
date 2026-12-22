@@ -76,6 +76,15 @@ public class SqliteFileDB implements IFileDB {
         }
     }
 
+    /**
+     * {@code INSERT_SQL} already performs an upsert ({@code ON CONFLICT(h) DO UPDATE}),
+     * so updating an existing entry is equivalent to inserting it again.
+     */
+    @Override
+    public void update(Entry fr) {
+        insert(fr);
+    }
+
     @Override
     public Entry get(String hash) {
         try (PreparedStatement ps = connection.prepareStatement(SELECT_SQL)) {
