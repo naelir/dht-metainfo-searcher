@@ -12,14 +12,14 @@ import com.naelir.dht.ITask;
 import com.naelir.dht.Node;
 import com.naelir.utp.UtpClient;
 
-public class NodeMaintainer implements Runnable {
-    public static final Logger logger = LogManager.getLogger(NodeMaintainer.class);
+public class MainTask implements Runnable {
+    public static final Logger logger = LogManager.getLogger(MainTask.class);
 
     private Deque<ITask> tasks;
     private Data data;
     private UtpClient client;
 
-    public NodeMaintainer(UtpClient client, Data data) {
+    public MainTask(UtpClient client, Data data) {
         this.client = client;
         this.tasks = new LinkedList<>();
         this.data = data;
@@ -56,6 +56,7 @@ public class NodeMaintainer implements Runnable {
         if (data.config.mode == 0) {// normal search rotation
             tasks.offer(new FindNodeTask(client, data));
             if (data.config.trackerUrl == null) {
+                tasks.offer(new FindSampleInfohashesTask(client, data));
                 tasks.offer(new LoadLowPeersHashesTask(data)); 
             } else {
                 tasks.offer(new FindSampleInfohashesTask(client, data));
@@ -80,6 +81,7 @@ public class NodeMaintainer implements Runnable {
             });
 
             tasks.offer(new NextIdTask(data));
+            tasks.offer(new SaveResultsTask(data));
             tasks.offer(new ITask() {
                 
                 @Override

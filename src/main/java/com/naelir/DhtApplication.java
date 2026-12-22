@@ -34,7 +34,7 @@ import com.naelir.fs.IFileDB;
 import com.naelir.fs.ILocationDb;
 import com.naelir.fs.SavedCompactInfoFileManager;
 import com.naelir.fs.SqliteFileDB;
-import com.naelir.tasks.NodeMaintainer;
+import com.naelir.tasks.MainTask;
 import com.naelir.tasks.ClearRoutingTableTask;
 import com.naelir.tasks.TcpTorrentResolverTask;
 import com.naelir.tasks.UdpTorrentResolverTask;
@@ -95,7 +95,7 @@ public final class DhtApplication implements Runnable {
                     ? new MongoEntryRepository(config.connectionString, config.db, config.table)
                     : new NullEntryRepository();
             Data data = new Data(udpmyselfs, tcpmyself, fileDB, locationDb, repo, this.config);
-            boolean crawl = config.mode < 1;
+            boolean crawl = config.mode == 0;
 
             if (crawl == false && config.scrapeIn != null) {
                 Set<Entry> all = fileDB.readScrape(config.scrapeIn);
@@ -137,7 +137,7 @@ public final class DhtApplication implements Runnable {
                     UtpClient utpClient = new UtpClient(channel, data, utpManager, trackerUdpManager);
                     BtTcpClient tcpClient = new BtTcpClient(data);
             ) {
-                NodeMaintainer maintainer = new NodeMaintainer(utpClient, data);
+                MainTask mainTask = new MainTask(utpClient, data);
                 UdpTorrentResolverTask udpResolverTask = new UdpTorrentResolverTask(utpClient, data);
                 TcpTorrentResolverTask tcpResolverTask = new TcpTorrentResolverTask(tcpClient, data);
                 List<Node> saved = SavedCompactInfo.nodes(compactInfo);
@@ -146,7 +146,7 @@ public final class DhtApplication implements Runnable {
                     utpClient.explore(data.myself, saved);
                 }
 
-                Runnable tableTask = new ClearRoutingTableTask(data);
+                Runnable clearTableTask = new ClearRoutingTableTask(data);
                 Runnable fileWorkLoader = () -> {
                     while (data.tasks.isEmpty() == false) {
                         Runnable task = data.tasks.poll();
@@ -157,11 +157,11 @@ public final class DhtApplication implements Runnable {
                 };
                 
                 scheduler.scheduleAtFixedRate(utpClient::tick, UtpClient.TICK_INTERVAL_MS, UtpClient.TICK_INTERVAL_MS, TimeUnit.MILLISECONDS);
-                scheduler.scheduleAtFixedRate(maintainer, 0, config.scheduleInterval, TimeUnit.SECONDS);
+                scheduler.scheduleAtFixedRate(mainTask, 0, config.scheduleInterval, TimeUnit.SECONDS);
                 scheduler.scheduleAtFixedRate(udpResolverTask, 0, config.resolverMillis, TimeUnit.MILLISECONDS);
                 scheduler.scheduleAtFixedRate(tcpResolverTask, 0, 1000, TimeUnit.MILLISECONDS);
                 scheduler.scheduleAtFixedRate(fileWorkLoader, 0, 1000, TimeUnit.MILLISECONDS);
-                scheduler.scheduleAtFixedRate(tableTask, 0, 10000, TimeUnit.MILLISECONDS);
+                scheduler.scheduleAtFixedRate(clearTableTask, 0, 10000, TimeUnit.MILLISECONDS);
 
                 Runtime.getRuntime().addShutdownHook(new Thread(() -> {
                     logger.info("Received SIGTERM, shutting down");
