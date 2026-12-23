@@ -30,9 +30,10 @@ public class SaveResultsTask implements ITask {
     @Override
     public void run() {
         String myself = Converter.toHex(this.data.myself.array());
-        int j = 0;
-        int k = 0;
+        int c = 0;
+        int u = 0;
         int r = 0;
+        int l = 0;
         for (Sample sample : this.data.samples.values()) {
             TorrentMeta meta = sample.torrent.meta();
             String hex = sample.torrent.infoHash();
@@ -48,26 +49,29 @@ public class SaveResultsTask implements ITask {
                     this.data.dbRepo.insert(entry);
                 }
             } else {
-                if (sample.denied > 0 && sample.peers.size() == 0) {
-                    j++;
-                    Set<String> set = sample.deniedLocations();
-                    String lowerCase = StringUtils.join(set, "-").toLowerCase();
-                    this.data.fileManager.insert(Entry.ban(lowerCase, hex));
-                } else if (sample.peers.size() == 0) {
-                    k++;
+                int size = sample.peers.size();
+                if (size > 0) {
+                    if (sample.denied > 0 && sample.denied * 100 / size >= 75) {
+                        c++;
+                        Set<String> set = sample.deniedLocations();
+                        String lowerCase = StringUtils.join(set, "-").toLowerCase();
+                        this.data.fileManager.insert(Entry.ban(lowerCase, hex));
+                    } else {
+                        u++;
+                        this.data.fileManager.insertUnresolved(hex);
+                    }
+                } else {
+                    l++;
                     if (data.config.trackerUrl == null) {
                         this.data.fileManager.insert(Entry.skip(hex));
                     } else {
                         this.data.fileManager.insert(Entry.lowPeers(hex));
                     }
-                } else {
-                    k++;
-                    this.data.fileManager.insertUnresolved(hex);
                 }
             }
             logger.debug("{}", sample);
         }
-        logger.info("next id is {}, crap {}, resolved {}, not {}", myself, j, r, k);
+        logger.info("next id is {}, crap {}, resolved {}, low peers {}, not {}", myself, c, r, l, u);
 
     }
 }
