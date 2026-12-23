@@ -74,6 +74,9 @@ public class SqliteFileDB implements IFileDB {
         } catch (SQLException e) {
             logger.error("Failed to insert entry {}", fr.hash, e);
         }
+        if (fileDb instanceof FileDB fdb) {
+            fdb.resolve(fr);
+        }
     }
 
     /**

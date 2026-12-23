@@ -48,7 +48,7 @@ public class FileDB implements IFileDB {
         Files.createDirectories(BASE_DIR);
         Files.createDirectories(HOME);
         Path fine = HOME.resolve("fine.txt");
-        String other = "unresolved.txt";
+        String other = "unresolved.txt".concat(RandomStringUtils.randomAlphanumeric(8));
         Path failtoresolve = HOME.resolve(other);
         String r = "resolved.txt".concat(RandomStringUtils.randomAlphanumeric(8));
         Path resolved = HOME.resolve(r);
@@ -99,11 +99,20 @@ public class FileDB implements IFileDB {
                 writer.write(line);
                 writer.newLine();
                 
-                resolvedWriter.write(line);
-                resolvedWriter.newLine();
-                resolvedWriter.flush();
+                resolve(fr);
             }
             
+        } catch (Exception e) {
+            logger.error("cannot save", e);
+        }
+    }
+
+    void resolve(Entry fr) {
+        try {
+            String line = Entry.toLine(fr);
+            resolvedWriter.write(line);
+            resolvedWriter.newLine();
+            resolvedWriter.flush();
         } catch (Exception e) {
             logger.error("cannot save", e);
         }

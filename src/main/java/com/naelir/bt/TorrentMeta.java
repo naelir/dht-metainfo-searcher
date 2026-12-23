@@ -200,6 +200,9 @@ public class TorrentMeta {
         if (name.indexOf(',') >= 0) {
             name = name.replace(',', '_');
         }
+        if (name.indexOf('\"') >= 0) {
+            name = name.replace('\"', '_');
+        }
         return new Entry(name, infoHash, meta.count, meta.getFound(), size, genre.getTxt(), 0);
     }
 }

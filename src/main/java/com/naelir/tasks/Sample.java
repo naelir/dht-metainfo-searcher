@@ -4,9 +4,12 @@ import java.nio.ByteBuffer;
 import java.util.HashSet;
 import java.util.Set;
 
+import org.apache.commons.lang3.tuple.Pair;
+
 import com.naelir.bt.Torrent;
 import com.naelir.dht.Converter;
 import com.naelir.dht.Node;
+import com.naelir.fs.IpBlocker;
 
 public class Sample {
     Torrent torrent;
@@ -15,6 +18,7 @@ public class Sample {
     Set<String> deniedLocations;
     public int seeders;
     public int denied;
+    public int allowed;
     
     public Sample(Torrent torrent) {
         this.torrent = torrent;
@@ -29,15 +33,19 @@ public class Sample {
     
     public synchronized void addLocation(String location) {
         this.deniedLocations.add(location);
-        this.denied++;
     }
     
     public synchronized void addAsked(Node n) {
         this.asked.add(n);
     }
     
-    public synchronized void addPeer(Node list) {
-        this.peers.add(list);
+    public synchronized void addPeer(Node list, Pair<String, String> location) {
+        if (IpBlocker.denied(location) == false) {
+            this.peers.add(list);
+            this.allowed++;
+        } else {
+            this.denied++;
+        }
     }
 
     public synchronized boolean asked(Node node) {

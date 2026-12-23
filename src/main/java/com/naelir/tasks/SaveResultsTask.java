@@ -51,7 +51,7 @@ public class SaveResultsTask implements ITask {
             } else {
                 int size = sample.peers.size();
                 if (size > 0) {
-                    if (sample.denied > 0 && sample.denied * 100 / size >= 75) {
+                    if (sample.denied > 0 && sample.denied * 100 / (sample.allowed + sample.denied) >= 75) {
                         c++;
                         Set<String> set = sample.deniedLocations();
                         String lowerCase = StringUtils.join(set, "-").toLowerCase();

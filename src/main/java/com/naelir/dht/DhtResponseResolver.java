@@ -178,9 +178,7 @@ public class DhtResponseResolver {
             if (sample != null) {
                 for (Node node : decode.peers) {
                     Pair<String, String> location = this.data.locationDb.location(node.ip);
-                    if (IpBlocker.denied(location) == false) {
-                        sample.addPeer(node);
-                    }                        
+                    sample.addPeer(node, location);
                     sample.addLocation(location.getRight());
                 }
                 int size = decode.peers.size();
