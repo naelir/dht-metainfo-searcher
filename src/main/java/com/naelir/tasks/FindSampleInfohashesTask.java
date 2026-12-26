@@ -1,10 +1,13 @@
 package com.naelir.tasks;
 
+import java.math.BigInteger;
+import java.nio.ByteBuffer;
 import java.util.Collection;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
+import com.naelir.bt.BitSpaceDivider;
 import com.naelir.dht.Command;
 import com.naelir.dht.Data;
 import com.naelir.dht.ITask;
@@ -31,13 +34,19 @@ public class FindSampleInfohashesTask implements ITask {
         try {
             Collection<Node> nodes = this.data.table.nodes();
             int step = data.config.hashesStep;
+            long touched = this.data.table.nodes().stream().filter(e -> e.have(Command.SAMPLE)).count();
+            int stepsLeft = (int) ((nodes.size() - touched) / step);
+            if (stepsLeft > 0) {
+                ByteBuffer next = BitSpaceDivider.next(data.config.bitspaceParts, data.myself, data.target, stepsLeft);
+                data.target(next);
+            }
             for (Node node : nodes) {
                 if (step < 0) {
                     break;
                 }
                 if (node.have(Command.SAMPLE) == false) {
                     step--;
-                    this.client.sendSampleInfohashes(this.data.myself, this.data.myself, node);
+                    this.client.sendSampleInfohashes(this.data.myself, this.data.target, node);
                 }
             }
         } catch (Exception e) {

@@ -25,6 +25,7 @@ import com.naelir.tasks.Sample;
 
 public class Data {
     public ByteBuffer myself;
+    public ByteBuffer target;
     public final RoutingTable table;
     
     public final Cache<ByteBuffer, IRequest> requestsSent;
@@ -51,6 +52,7 @@ public class Data {
     public Data(Queue<ByteBuffer> udpIds, String tcpmyself, IFileDB fm, ILocationDb locationDb, EntryRepository repo, Config arguments) {
         this.udpIds = udpIds;
         this.myself = udpIds.poll();
+        this.target = myself;
         this.tcpmyself = tcpmyself;
         this.locationDb = locationDb;
         this.config = arguments;
@@ -74,7 +76,12 @@ public class Data {
 
     public ByteBuffer rotate() {
         this.myself = this.udpIds.poll();
+        this.target = myself;
         this.udpIds.offer(this.myself);
         return this.myself;
+    }
+    
+    public void target(ByteBuffer target) {
+        this.target = target;
     }
 }

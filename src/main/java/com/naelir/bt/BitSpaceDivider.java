@@ -31,17 +31,26 @@ public class BitSpaceDivider {
         BigInteger current = BigInteger.ONE; 
         for (int i = 0; i < n; i++) {
             current = current.add(step);
-            keys.add(ByteBuffer.wrap(to160BitBytes(current)));
+            keys.add(to160BitBytes(current));
         }
 
         return keys;
     }
     
+    public static ByteBuffer next(int n, ByteBuffer myself, ByteBuffer target, int x) {
+        BigInteger next = new BigInteger(myself.array())
+                .add(BigInteger.ONE.shiftLeft(160).divide(BigInteger.valueOf(n)))
+                .min(new BigInteger(target.array()))
+                .divide(BigInteger.valueOf(x));
+
+        return to160BitBytes(next);
+
+    }
     /**
      * Converts a non-negative {@link BigInteger} to a fixed-length 20-byte
      * (160-bit) big-endian byte array, padding with leading zeroes as necessary.
      */
-    private static byte[] to160BitBytes(BigInteger value) {
+    static ByteBuffer to160BitBytes(BigInteger value) {
         byte[] raw = value.toByteArray(); // may have a leading 0x00 sign byte
         byte[] out = new byte[20];
         if (raw.length <= 20) {
@@ -51,6 +60,6 @@ public class BitSpaceDivider {
             // strip the leading sign byte (raw.length == 21 with a 0x00 prefix)
             System.arraycopy(raw, raw.length - 20, out, 0, 20);
         }
-        return out;
+        return ByteBuffer.wrap(out);
     }
 }

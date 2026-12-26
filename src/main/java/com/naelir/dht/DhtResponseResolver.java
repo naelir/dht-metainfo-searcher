@@ -284,6 +284,9 @@ public class DhtResponseResolver {
                     }
                 });
             }
+            for (Node node : decode.nodes) {
+                this.data.table.insert(node);
+            }
             logger.info("found {} samples {}", decode.samples.size(), from);
             decode.request.node.put(Command.SAMPLE_R);
         }
