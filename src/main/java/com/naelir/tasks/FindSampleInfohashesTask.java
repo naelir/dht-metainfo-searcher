@@ -26,7 +26,7 @@ public class FindSampleInfohashesTask implements ITask {
 
     @Override
     public boolean resolved() {
-        return this.data.table.nodes().stream().allMatch(e -> e.have(Command.SAMPLE));
+        return this.data.table.nodes().stream().filter(e -> e.have(Command.SAMPLE)).count() >= data.config.maxNodes;
     }
 
     @Override
