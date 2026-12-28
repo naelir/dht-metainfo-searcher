@@ -3,8 +3,11 @@ package com.naelir.db;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Pattern;
 
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import org.bson.Document;
 import org.bson.conversions.Bson;
 
@@ -23,12 +26,14 @@ import com.mongodb.client.result.UpdateResult;
 import com.naelir.bt.Entry;
 
 public class MongoEntryRepository implements EntryRepository {
+    static final Logger logger = LogManager.getLogger(MongoEntryRepository.class);
 
     private final MongoClient client;
     private final MongoCollection<Document> collection;
 
     public MongoEntryRepository(String connectionString, String dbName, String collectionName) {
         this.client = MongoClients.create(connectionString);
+        this.client.withTimeout(1, TimeUnit.MINUTES);
         MongoDatabase database = client.getDatabase(dbName);
         this.collection = database.getCollection(collectionName);
         ensureIndexes();
@@ -40,9 +45,13 @@ public class MongoEntryRepository implements EntryRepository {
     }
 
     private void ensureIndexes() {
-        collection.createIndex(Indexes.ascending("h"), new IndexOptions().unique(true));
-        collection.createIndex(Indexes.ascending("n"));
-        collection.createIndex(Indexes.descending("p"));
+    	try {
+            collection.createIndex(Indexes.ascending("h"), new IndexOptions().unique(true));
+            collection.createIndex(Indexes.ascending("n"));
+            collection.createIndex(Indexes.descending("p"));
+		} catch (Exception e) {
+			logger.error("error when trying to force indexes", e);
+		}
     }
 
     @Override
