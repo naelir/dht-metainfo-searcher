@@ -16,7 +16,6 @@ import com.google.common.cache.Cache;
 import com.google.common.cache.CacheBuilder;
 import com.naelir.bt.Entry;
 import com.naelir.bt.Torrent;
-import com.naelir.fs.IpBlocker;
 import com.naelir.tasks.Sample;
 
 public class DhtResponseResolver {

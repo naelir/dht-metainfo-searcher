@@ -40,12 +40,13 @@ public class BitSpaceDivider {
     public static ByteBuffer next(int n, ByteBuffer myself, ByteBuffer target, int x) {
         BigInteger next = new BigInteger(myself.array())
                 .add(BigInteger.ONE.shiftLeft(160).divide(BigInteger.valueOf(n)))
-                .min(new BigInteger(target.array()))
-                .divide(BigInteger.valueOf(x));
+                .subtract(new BigInteger(target.array()))
+                .divide(BigInteger.valueOf(x))
+                .add(new BigInteger(target.array()));
 
         return to160BitBytes(next);
 
-    }
+    } 
     /**
      * Converts a non-negative {@link BigInteger} to a fixed-length 20-byte
      * (160-bit) big-endian byte array, padding with leading zeroes as necessary.

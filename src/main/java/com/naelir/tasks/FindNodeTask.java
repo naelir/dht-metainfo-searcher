@@ -15,7 +15,6 @@ public class FindNodeTask implements ITask {
     public static final Logger logger = LogManager.getLogger(FindNodeTask.class);
     private Data data;
     private UtpClient client;
-    boolean exit;
 
     public FindNodeTask(UtpClient client, Data data) {
         this.client = client;
@@ -24,11 +23,7 @@ public class FindNodeTask implements ITask {
 
     @Override
     public boolean resolved() {
-        if (this.exit) {
-            this.exit = false;
-            return true;
-        } else
-            return this.data.table.nodes().size() >= this.data.config.maxNodes;
+        return true;
     }
 
     @Override
@@ -48,9 +43,6 @@ public class FindNodeTask implements ITask {
                     step--;
                     this.client.sendFindNode(this.data.myself, this.data.myself, node);
                 }
-            }
-            if (i == 0 && nodes.size() > 0) {
-                this.exit = true;
             }
             logger.info("findNodes: to {} nodes", i);
         } catch (Exception e) {

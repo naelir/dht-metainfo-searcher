@@ -1,14 +1,15 @@
 package com.naelir.tasks;
 
-import java.math.BigInteger;
 import java.nio.ByteBuffer;
 import java.util.Collection;
+import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
 import com.naelir.bt.BitSpaceDivider;
 import com.naelir.dht.Command;
+import com.naelir.dht.Converter;
 import com.naelir.dht.Data;
 import com.naelir.dht.ITask;
 import com.naelir.dht.Node;
@@ -26,7 +27,11 @@ public class FindSampleInfohashesTask implements ITask {
 
     @Override
     public boolean resolved() {
-        return this.data.table.nodes().stream().filter(e -> e.have(Command.SAMPLE)).count() >= data.config.maxNodes;
+        Set<Node> nodes = this.data.table.nodes();
+		long count = nodes.stream().filter(e -> e.have(Command.SAMPLE_R)).count();
+		boolean completed = nodes.stream().allMatch(e -> e.have(Command.SAMPLE));
+        logger.info("sample count {}, nodes count {}", count, nodes.size());
+		return count >= data.config.maxNodes || completed;
     }
 
     @Override
@@ -38,6 +43,7 @@ public class FindSampleInfohashesTask implements ITask {
             int stepsLeft = (int) ((nodes.size() - touched) / step);
             if (stepsLeft > 0) {
                 ByteBuffer next = BitSpaceDivider.next(data.config.bitspaceParts, data.myself, data.target, stepsLeft);
+                logger.info("next target {}", Converter.toHex(next.array()));
                 data.target(next);
             }
             for (Node node : nodes) {

@@ -1,6 +1,6 @@
 package com.naelir.tasks;
 
-import java.nio.ByteBuffer;
+import java.util.Collections;
 import java.util.Set;
 
 import org.apache.commons.lang3.StringUtils;
@@ -34,7 +34,7 @@ public class SaveResultsTask implements ITask {
         int u = 0;
         int r = 0;
         int l = 0;
-        for (Sample sample : this.data.samples.values()) {
+        for (Sample sample : Collections.unmodifiableCollection(this.data.samples.values())) {
             TorrentMeta meta = sample.torrent.meta();
             String hex = sample.torrent.infoHash();
 
