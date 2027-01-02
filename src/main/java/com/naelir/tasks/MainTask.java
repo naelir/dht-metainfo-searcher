@@ -57,10 +57,12 @@ public class MainTask implements Runnable {
             tasks.offer(new FindNodeTask(client, data));
             tasks.offer(new FindSampleInfohashesTask(client, data));
             tasks.offer(new LoadUnresolvedHashesTask(data));
-            tasks.offer(new ScrapeSamplesTask(data));
-            tasks.offer(new ScrapeTask(client, data));
-            tasks.offer(new WaitScrapeTask(data));
-            tasks.offer(new FilterSamplesTask(data));
+            if (data.config.trackerUrl != null) {
+                tasks.offer(new ScrapeSamplesTask(data));
+                tasks.offer(new ScrapeTask(client, data));
+                tasks.offer(new WaitScrapeTask(data));
+                tasks.offer(new FilterSamplesTask(data));
+            }
             GetPeersTask gpt = new GetPeersTask(client, data);
             CreateMetaTask ct = new CreateMetaTask(data);
             tasks.offer(new ITask() {
