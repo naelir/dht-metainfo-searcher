@@ -13,14 +13,11 @@ public interface IFileDB extends AutoCloseable {
 
     void fine(Entry fr);
 
-    void insertUnresolved(String hash);
-
     Entry get(String hash);
 
     Set<Entry> readScrape(String path);
 
     void writeScrape(Set<Entry> set);
 
-    Set<Entry> readResolved(String substring);
     Set<Entry> readUnresolved(String substring);
 }

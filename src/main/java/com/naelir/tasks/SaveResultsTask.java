@@ -58,7 +58,7 @@ public class SaveResultsTask implements ITask {
                         this.data.fileManager.insert(Entry.ban(lowerCase, hex));
                     } else {
                         u++;
-                        this.data.fileManager.insertUnresolved(hex);
+                        this.data.fileManager.insert(Entry.unresolved(hex));
                     }
                 } else {
                     l++;

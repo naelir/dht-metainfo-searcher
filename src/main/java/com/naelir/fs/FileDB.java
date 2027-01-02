@@ -165,7 +165,6 @@ public class FileDB implements IFileDB {
         }
     }
     
-    @Override
     public void insertUnresolved(String hash) {
         try {
             unresolvedWriter.write(Entry.toLine(Entry.unresolved(hash)));
@@ -226,31 +225,6 @@ public class FileDB implements IFileDB {
         } catch (Exception e) {
             logger.error("error when writing scrapes", e);
         }
-    }
-
-    @Override
-    public Set<Entry> readResolved(String name) {
-        Set<Entry> result = new HashSet<>();
-
-        try {
-            Files.walk(BASE_DIR).filter(p -> p.getFileName().toString().startsWith(name)).forEach(p -> {
-                int i = 0;
-                try (BufferedReader reader = Files.newBufferedReader(p)) {
-                    String line;
-                    while ((line = reader.readLine()) != null) {
-                        i++;
-                        Entry fromLine = Entry.fromLine(line);
-                        result.remove(fromLine);
-                        result.add(fromLine);
-                    }
-                } catch (Exception e) {
-                    logger.error("on line {}, in file {}", i, p.getFileName(), e);
-                }
-            });
-        } catch (Exception e) {
-            logger.error("error while iterating file", e);
-        }
-        return result;
     }
     
     @Override

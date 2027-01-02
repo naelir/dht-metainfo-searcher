@@ -7,6 +7,8 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.util.Collections;
+import java.util.HashSet;
 import java.util.Set;
 
 import org.apache.logging.log4j.LogManager;
@@ -39,7 +41,9 @@ public class SqliteFileDB implements IFileDB {
 
     private static final String SELECT_SQL = "SELECT h, n, fc, sz, g "
             + "FROM hashes WHERE h = ?";
-
+    
+    private static final String SELECT_LIKE_SQL = "SELECT * FROM hashes WHERE h like '?%' AND n = 'u' limit 2000";
+    
     private final Connection connection;
 
     private final IFileDB fileDb;
@@ -117,11 +121,6 @@ public class SqliteFileDB implements IFileDB {
     }
 
     @Override
-    public void insertUnresolved(String hash) {
-        fileDb.insertUnresolved(hash);
-    }
-
-    @Override
     public Set<Entry> readScrape(String path) {
         return fileDb.readScrape(path);
     }
@@ -130,14 +129,25 @@ public class SqliteFileDB implements IFileDB {
     public void writeScrape(Set<Entry> set) {
         fileDb.writeScrape(set);
     }
-
-    @Override
-    public Set<Entry> readResolved(String substring) {
-        return fileDb.readResolved(substring);
-    }
     
     @Override
-    public Set<Entry> readUnresolved(String substring) {
-        return fileDb.readUnresolved(substring);
+    public Set<Entry> readUnresolved(String hash) {
+        Set<Entry> set = new HashSet<Entry>();
+        try (PreparedStatement ps = connection.prepareStatement(SELECT_LIKE_SQL)) {
+            ps.setString(1, hash);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+
+                    var entry = new Entry(rs.getString("n"), rs.getString("h"), rs.getInt("fc"), 0, rs.getLong("sz"),
+                            rs.getString("g"), 0);
+
+                    set.add(entry);
+                }
+            }
+            return set;
+        } catch (SQLException e) {
+           logger.error("Failed to get entry {}", hash, e);
+           return Collections.emptySet();
+        }
     }
 }

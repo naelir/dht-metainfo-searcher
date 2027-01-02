@@ -1,7 +1,6 @@
 package com.naelir.bt;
 
 import java.net.UnknownHostException;
-import java.util.concurrent.TimeUnit;
 
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.logging.log4j.LogManager;
@@ -34,17 +33,20 @@ public class BtTcpClient implements AutoCloseable {
     private static final IoHandlerFactory IO_HANDLER_FACTORY = NioIoHandler.newFactory();
     
     private Data data;
+    private MultiThreadIoEventLoopGroup group;
 
     public BtTcpClient(Data data) {
         this.data = data;
+        this.group = new MultiThreadIoEventLoopGroup(1, THREAD_FACTORY, IO_HANDLER_FACTORY);
+
     }
 
     @Override
     public void close() throws Exception {//
+        this.group.shutdownGracefully();
     }
 
     public void connect(Torrent torrent, Node node) throws InterruptedException, UnknownHostException {
-        var group = new MultiThreadIoEventLoopGroup(1, THREAD_FACTORY, IO_HANDLER_FACTORY);
         Bootstrap bootstrap = new Bootstrap();
         bootstrap.group(group)
                 .channel(NioSocketChannel.class)
@@ -60,15 +62,9 @@ public class BtTcpClient implements AutoCloseable {
                         // connection refused, timed-out, etc. — no channel to close
                         logger.warn("Connection to {} {}:{} failed: {}", location.getRight(), node.address(), node.port(),
                                 f.cause().getMessage());
-                        return;
                     } else {
                         logger.debug("Connection to {} {}:{} succeeded", location.getRight(), node.address(), node.port());
                     }
-                })
-                .channel()
-                .closeFuture()
-                .addListener(f -> {
-                    group.shutdownGracefully(0, 100, TimeUnit.MILLISECONDS);
                 });
     }
 

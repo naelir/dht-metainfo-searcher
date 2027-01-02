@@ -8,12 +8,12 @@ import com.naelir.dht.Converter;
 import com.naelir.dht.Data;
 import com.naelir.dht.ITask;
 
-public class LoadLowPeersHashesTask implements ITask {
-    public static final Logger logger = LogManager.getLogger(LoadLowPeersHashesTask.class);
+public class LoadUnresolvedHashesTask implements ITask {
+    public static final Logger logger = LogManager.getLogger(LoadUnresolvedHashesTask.class);
 
     private Data data;
 
-    public LoadLowPeersHashesTask(Data data) {
+    public LoadUnresolvedHashesTask(Data data) {
         this.data = data;
     }
 

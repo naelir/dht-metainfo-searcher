@@ -47,6 +47,7 @@ public class BitSpaceDivider {
         return to160BitBytes(next);
 
     } 
+
     /**
      * Converts a non-negative {@link BigInteger} to a fixed-length 20-byte
      * (160-bit) big-endian byte array, padding with leading zeroes as necessary.

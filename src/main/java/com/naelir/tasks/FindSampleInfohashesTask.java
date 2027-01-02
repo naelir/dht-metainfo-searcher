@@ -40,7 +40,7 @@ public class FindSampleInfohashesTask implements ITask {
             Collection<Node> nodes = this.data.table.nodes();
             int step = data.config.hashesStep;
             long touched = this.data.table.nodes().stream().filter(e -> e.have(Command.SAMPLE)).count();
-            int stepsLeft = (int) ((nodes.size() - touched) / step);
+            int stepsLeft = (int) ((data.config.maxNodes - touched) / step);
             if (stepsLeft > 0) {
                 ByteBuffer next = BitSpaceDivider.next(data.config.bitspaceParts, data.myself, data.target, stepsLeft);
                 logger.info("next target {}", Converter.toHex(next.array()));
